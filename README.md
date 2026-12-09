@@ -35,4 +35,4 @@
 
 <img width="120" height="120" alt="WeChatQR" src="https://github.com/user-attachments/assets/48e2c2af-e528-4f1b-8818-c1b477039ea2" />
 
-可免费商用、修改、分发。赞助完全自愿，不构成服务承诺。
+赞助完全自愿，不构成服务承诺。
