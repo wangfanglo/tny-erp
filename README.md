@@ -5,19 +5,6 @@
 <img width="" height="381" alt="63f7d80b5b732478111de535bb959860_0Y7fqWRJgW43fs8KTUkgBQieCKPq0D6j7vNPhFEc1i8e5hcEQRAE4a6D6P8H8ZgrrE8tD9cAAAAASUVORK5CYII=" src="https://github.com/user-attachments/assets/d48d50a2-01af-46c0-8531-b86dd8b1ecfb" />
 <img width="" height="524" alt="f775969ac2315e1c7626299173cb7777_ZmAuSZIkSZIkSdLIwFySJEmSJEmSpJGBuSRJkiRJkiRJIwNzSZIkSZIkSZKGYfgLhff1aaR667kAAAAASUVORK5CYII=" src="https://github.com/user-attachments/assets/aa0049e1-96e3-4043-9605-f11945480fd4" />
 
-### 本次更新
-
-**新增**
-- （例：产品 Excel 导入，13 类 105 条常用模板）
-- （例：新手手册 HTML / PDF，随安装包放到桌面）
-
-**改进**
-- （例：版本号改为动态读取，界面不再硬编码）
-- （例：登录首装强制改掉默认密码 888888）
-
-**修复**
-- （例：临时图标异常退出残留）
-
 ### 安装
 
 1. 下载 `TNYERP-Setup-X.Y.Z.exe`，双击安装。
@@ -45,5 +32,8 @@
 - 本项目免费提供、按现状使用，不提供售后与数据恢复服务。
 
 ### 许可与赞助
+<img width="120" height="120" alt="AlipayQR" src="https://github.com/user-attachments/assets/5a21c117-0ea0-4d8e-a242-37989d9b6bb2" />
 
-MIT License，可免费商用、修改、分发。赞助完全自愿，“关于”页两张二维码是唯一官方入口，不构成服务承诺。
+<img width="120" height="120" alt="WeChatQR" src="https://github.com/user-attachments/assets/48e2c2af-e528-4f1b-8818-c1b477039ea2" />
+
+可免费商用、修改、分发。赞助完全自愿，不构成服务承诺。
