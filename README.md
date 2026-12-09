@@ -1,6 +1,9 @@
 ## 特能印图文快印 ERP v0.9.80（2026-12-09）
 
 面向图文快印门店的本地单机 ERP：开单、报价、工单、生产、外协、客户、协议价、收银财务一体化。数据保存在本机，不联网、不上传。
+<img width="684" height="481" alt="63f7d80b5b732478111de535bb959860_0Y7fqWRJgW43fs8KTUkgBQieCKPq0D6j7vNPhFEc1i8e5hcEQRAE4a6D6P8H8ZgrrE8tD9cAAAAASUVORK5CYII=" src="https://github.com/user-attachments/assets/d48d50a2-01af-46c0-8531-b86dd8b1ecfb" />
+<img width="1484" height="924" alt="34a9065a8c69d00ef167f64fb759c63c_wFbCPwAHnstswAAAABJRU5ErkJggg==" src="https://github.com/user-attachments/assets/a6d0a4f2-6ab6-4308-b99a-ce76572836d9" />
+<img width="1484" height="924" alt="f775969ac2315e1c7626299173cb7777_ZmAuSZIkSZIkSdLIwFySJEmSJEmSpJGBuSRJkiRJkiRJIwNzSZIkSZIkSZKGYfgLhff1aaR667kAAAAASUVORK5CYII=" src="https://github.com/user-attachments/assets/aa0049e1-96e3-4043-9605-f11945480fd4" />
 
 ### 本次更新
 
