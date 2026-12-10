@@ -1,0 +1,204 @@
+﻿<Page
+    x:Class="TNYERP.Pages.QuotePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:TNYERP.Models"
+    xmlns:tv="using:WinUI.TableView"
+    NavigationCacheMode="Required">
+
+    <Grid x:Name="PageRoot" Background="{StaticResource PageBgBrush}" Padding="24,18,24,18" RowDefinitions="Auto,Auto,Auto,*">
+
+        <!-- 页头 + 主命令 -->
+        <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+                <TextBlock Text="报价管理" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="报价 → 客户确认 → 转工单 → 进生产"
+                           Style="{StaticResource MetaTextStyle}" Margin="0,4,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Content="导出 Excel" AutomationProperties.Name="导出 Excel"
+                        Style="{StaticResource GhostButtonStyle}" Click="OnExportExcel" />
+                <Button Content="＋ 新开报价" AutomationProperties.Name="＋ 新开报价"
+                        Style="{StaticResource GhostButtonStyle}" Click="OnNewQuote" />
+                <Button Content="刷新" AutomationProperties.Name="刷新"
+                        Style="{StaticResource GhostButtonStyle}" Click="OnRefresh" />
+                <Button Content="标记失效" AutomationProperties.Name="标记失效"
+                        Style="{StaticResource GhostButtonStyle}" Click="OnVoid" />
+                <Button Content="转为工单" AutomationProperties.Name="转为工单"
+                        Style="{StaticResource PrimaryButtonStyle}" Click="OnConvert" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 经营指标 -->
+        <Grid Grid.Row="1" Margin="0,12,0,0" ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+            <Border Style="{StaticResource CardStyle}" Padding="14,10">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="待确认" Style="{StaticResource MetaTextStyle}" />
+                    <TextBlock x:Name="KpiPending" Text="0 笔" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource BrandBrush}" />
+                    <TextBlock Text="客户尚未确认制作" FontSize="11" Foreground="{StaticResource Ink3Brush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="14,10">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="待确认金额" Style="{StaticResource MetaTextStyle}" />
+                    <TextBlock x:Name="KpiAmount" Text="¥0.00" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource InkBrush}" />
+                    <TextBlock Text="尚未转成应收" FontSize="11" Foreground="{StaticResource Ink3Brush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14,10">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="已转工单" Style="{StaticResource MetaTextStyle}" />
+                    <TextBlock x:Name="KpiConverted" Text="0 笔" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource OkBrush}" />
+                    <TextBlock Text="已进入工单管理" FontSize="11" Foreground="{StaticResource Ink3Brush}" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Style="{StaticResource CardStyle}" Padding="14,10">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="报价转化率" Style="{StaticResource MetaTextStyle}" />
+                    <TextBlock x:Name="KpiRate" Text="0%" FontSize="22" FontWeight="SemiBold"
+                               Foreground="{StaticResource InkBrush}" />
+                    <TextBlock x:Name="KpiRateHint" Text="已转 / 全部报价" FontSize="11"
+                               Foreground="{StaticResource Ink3Brush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 查询条 + 表格工具条（齿轮永远最右） -->
+        <Grid Grid.Row="2" Margin="0,14,0,0" ColumnSpacing="10" ColumnDefinitions="380,140,130,*,Auto">
+            <AutoSuggestBox x:Name="KwBox" PlaceholderText="搜索报价单号 / 客户 / 项目 / 关联工单"
+                            QueryIcon="Find" Height="34" TextChanged="OnKwChanged" />
+            <ComboBox x:Name="StatusBox" Grid.Column="1" SelectedIndex="0" Height="34"
+                      SelectionChanged="OnFilterChanged">
+                <ComboBoxItem Content="全部状态" />
+                <ComboBoxItem Content="待确认" />
+                <ComboBoxItem Content="已转工单" />
+                <ComboBoxItem Content="已失效" />
+            </ComboBox>
+            <ComboBox x:Name="OwnerBox" Grid.Column="2" SelectedIndex="0" Height="34"
+                      SelectionChanged="OnFilterChanged">
+                <ComboBoxItem Content="全部业务员" />
+                <ComboBoxItem Content="王芳龙" />
+                <ComboBoxItem Content="李敏" />
+                <ComboBoxItem Content="张伟" />
+                <ComboBoxItem Content="陈静" />
+            </ComboBox>
+            <TextBlock x:Name="CountText" Grid.Column="3" Text="" Style="{StaticResource MetaTextStyle}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <!-- 上表 / 下明细：上下分栏，拖动分隔线调比例（记忆到 panes.json，双击复位） -->
+        <Grid x:Name="SplitGrid" Grid.Row="3" RowDefinitions="*,*">
+        <!-- 报价表 -->
+        <Border Style="{StaticResource CardStyle}" Padding="0" Margin="0,12,0,0">
+            <Grid RowDefinitions="Auto,*">
+
+                <tv:TableView x:Name="QuoteTable" Grid.Row="1"
+                              Style="{StaticResource ErpTableViewStyle}"
+                              SelectionChanged="OnQuoteSelectionChanged">
+                    <tv:TableView.RowContextFlyout>
+                        <MenuFlyout>
+                            <MenuFlyoutItem Text="转为工单" Click="OnConvert" />
+                            <MenuFlyoutItem Text="标记失效" Click="OnVoid" />
+                        </MenuFlyout>
+                    </tv:TableView.RowContextFlyout>
+                    <tv:TableView.Columns>
+                        <tv:TableViewTextColumn Header="报价单号" Binding="{Binding No}" Width="150" CanSort="True" CanFilter="True">
+                            <tv:TableViewTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
+                                </Style>
+                            </tv:TableViewTextColumn.ElementStyle>
+                        </tv:TableViewTextColumn>
+                        <tv:TableViewTextColumn Header="客户" Binding="{Binding Customer}" Width="190" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTextColumn Header="项目" Binding="{Binding ItemText}" Width="240" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTextColumn Header="报价金额" Binding="{Binding AmountText}" Width="110" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTemplateColumn Header="状态" Width="100" CanSort="True" CanFilter="True">
+                            <tv:TableViewTemplateColumn.OperationContentBinding>
+                                <Binding Path="Status" />
+                            </tv:TableViewTemplateColumn.OperationContentBinding>
+                            <tv:TableViewTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="models:Quote">
+                                    <Border Background="{x:Bind Status, Converter={StaticResource StatusBrush}}"
+                                            CornerRadius="10" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Status}" FontSize="11"
+                                                   Foreground="{x:Bind Status, Converter={StaticResource StatusBrush}, ConverterParameter=fg}" />
+                                    </Border>
+                                </DataTemplate>
+                            </tv:TableViewTemplateColumn.CellTemplate>
+                        </tv:TableViewTemplateColumn>
+                        <tv:TableViewTextColumn Header="有效至" Binding="{Binding ValidText}" Width="120" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTextColumn Header="关联工单" Binding="{Binding JobNoText}" Width="140" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTextColumn x:Name="OwnerColumn" Header="业务员" Binding="{Binding Owner}" Width="100" CanSort="True" CanFilter="True" />
+                        <tv:TableViewTemplateColumn Header="操作" Width="44" CanSort="False" CanFilter="False">
+                            <tv:TableViewTemplateColumn.CellTemplate>
+                                <DataTemplate x:DataType="models:Quote">
+                                    <Button Content="⋯" Style="{StaticResource TableIconButtonStyle}"
+                                            Padding="0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                            ToolTipService.ToolTip="行操作：转工单 / 标记失效（右键同）"
+                                            AutomationProperties.Name="行操作"
+                                            Click="OnRowMenuButtonClick">
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem Text="转为工单" Click="OnConvert" />
+                                                <MenuFlyoutItem Text="标记失效" Click="OnVoid" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                </DataTemplate>
+                            </tv:TableViewTemplateColumn.CellTemplate>
+                        </tv:TableViewTemplateColumn>
+                    </tv:TableView.Columns>
+                </tv:TableView>
+            </Grid>
+        </Border>
+
+        <!-- 下半：选中报价的明细（未转工单可改，已转工单只读） -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="0" Margin="0,12,0,0"
+                VerticalAlignment="Stretch">
+            <Grid RowDefinitions="Auto,*">
+                <Grid Padding="16,12,16,8" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <TextBlock x:Name="DetailTitle" Text="明细" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Name="DetailHint" Text="点上面一条报价，这里显示它的明细"
+                                   Style="{StaticResource MetaTextStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock x:Name="DetailTotal" Text="" Style="{StaticResource MetaTextStyle}"
+                                   VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <Button x:Name="EditOrderButton" Content="编辑本单" AutomationProperties.Name="编辑本单"
+                                Style="{StaticResource GhostButtonStyle}" Click="OnEditOrder"
+                                ToolTipService.ToolTip="整单载入修改，按原单号回写" />
+                    </StackPanel>
+                </Grid>
+                <tv:TableView x:Name="DetailTable" Grid.Row="1"
+                              Style="{StaticResource ErpTableViewStyle}"
+                              IsReadOnly="True" SelectionMode="Single"
+                              RowDoubleTapped="OnDetailRowDoubleTapped"
+                              CellDoubleTapped="OnDetailCellDoubleTapped">
+                    <tv:TableView.Columns>
+                        <tv:TableViewTextColumn Header="项目" Binding="{Binding Item}" Width="150" CanSort="False" />
+                        <tv:TableViewTextColumn Header="规格" Binding="{Binding Spec}" Width="120" CanSort="False" />
+                        <tv:TableViewTextColumn Header="算法" Binding="{Binding Measure}" Width="72" CanSort="False" />
+                        <tv:TableViewTextColumn Header="长边cm" Binding="{Binding LenCmText}" Width="68" CanSort="False" />
+                        <tv:TableViewTextColumn Header="短边cm" Binding="{Binding WidCmText}" Width="68" CanSort="False" />
+                        <tv:TableViewTextColumn Header="数量" Binding="{Binding Qty}" Width="64" CanSort="False" />
+                        <tv:TableViewTextColumn Header="单位" Binding="{Binding Unit}" Width="52" CanSort="False" />
+                        <tv:TableViewTextColumn Header="单价" Binding="{Binding PriceText}" Width="112" CanSort="False" />
+                        <tv:TableViewTextColumn Header="金额" Binding="{Binding AmountText}" Width="92" CanSort="False" />
+                        <tv:TableViewTextColumn Header="制作要求" Binding="{Binding Requirement}" Width="126" CanSort="False" />
+                        <tv:TableViewTextColumn Header="备注" Binding="{Binding LineNote}" Width="108" CanSort="False" />
+                    </tv:TableView.Columns>
+                </tv:TableView>
+            </Grid>
+        </Border>
+        </Grid>
+    </Grid>
+</Page>
